@@ -6,7 +6,7 @@ import {
 } from "../controllers/vitalsController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { deviceAuth } from "../middleware/deviceMiddleware.js";
-import { deviceLimiter } from "../middleware/devicelimiter.js";
+import { deviceLimiter } from "../middleware/deviceLimiter.js";
 const router = express.Router();
 
 //store incoming vitals(for hardware)
