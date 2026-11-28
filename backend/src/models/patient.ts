@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import type { IPatient } from "../types/patientType.js";
 
-const patientSchema = new mongoose.Schema({
+const patientSchema = new mongoose.Schema<IPatient>({
     name : {type: String, required: true},
     contactPhone: {type : String, required :true, unique: true},
     location: {type: String, required : true},
@@ -11,6 +12,6 @@ const patientSchema = new mongoose.Schema({
     password : {type: String, required: true, select: false},
     createdAt: {type: Date, default: Date.now },
 });
-const Patient =  mongoose.model ('Patient', patientSchema );
+const Patient =  mongoose.model<IPatient> ('Patient', patientSchema );
 
 export default Patient; 

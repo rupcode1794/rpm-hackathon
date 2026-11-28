@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import type { IDevice } from "../types/deviceType.js";
 
-const deviceSchema = new mongoose.Schema({
+const deviceSchema = new mongoose.Schema<IDevice>({
   deviceId: {
     type: String,
     required: true,
@@ -26,5 +27,5 @@ const deviceSchema = new mongoose.Schema({
 });
 deviceSchema.index({ deviceId: 1, apiKey: 1 });
 
-const Device = mongoose.model("Device", deviceSchema);
+const Device = mongoose.model<IDevice>("Device", deviceSchema);
 export default Device;

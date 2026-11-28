@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-
-const vitalSchema = mongoose.Schema({
+import type { IVital } from "../types/vitalRecordType.js";
+const vitalSchema = new mongoose.Schema<IVital>({
   patientId: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
@@ -14,6 +14,6 @@ const vitalSchema = mongoose.Schema({
 });
 vitalSchema.index({ patientId: 1, createdAt: -1 });
 
-const VitalRecord = mongoose.model("VitalRecord", vitalSchema);
+const VitalRecord = mongoose.model<IVital>("VitalRecord", vitalSchema);
 
 export default VitalRecord;

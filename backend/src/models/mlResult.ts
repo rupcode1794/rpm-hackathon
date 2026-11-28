@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import type { IMLResult } from "../types/mlResultType.js";
 
-const mlResultSchema = new mongoose.Schema({
+const mlResultSchema = new mongoose.Schema<IMLResult>({
   patientId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Patient",
@@ -43,4 +44,4 @@ const mlResultSchema = new mongoose.Schema({
   }
 });
 mlResultSchema.index({ patientId: 1, windowTime: -1 });
-export default mongoose.model("MLResult", mlResultSchema);
+export default mongoose.model<IMLResult>("MLResult", mlResultSchema);
