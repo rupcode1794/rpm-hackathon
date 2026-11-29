@@ -1,4 +1,6 @@
+
 import Device from "../models/device.js";
+
 export const deviceAuth = async (req, res, next) => {
   try {
     const deviceId = req.headers["x-device-id"];
