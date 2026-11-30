@@ -68,7 +68,7 @@ export const loginPatient = async (req, res, next) => {
   const { contactPhone, password } = req.body;
   try {
     if (!contactPhone?.trim() || !password) {
-      const error = new Error("Missing required ");
+      const error = new Error("Missing required fields");
       error.status = 400;
       return next(error);
     }
