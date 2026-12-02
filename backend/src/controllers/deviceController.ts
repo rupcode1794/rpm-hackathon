@@ -1,28 +1,35 @@
+import type { Request, Response, NextFunction } from "express";
+import { Types } from "mongoose";
 import Device from "../models/device.js";
 import Patient from "../models/patient.js";
 import crypto from "crypto";
 
-export const assignDeviceToPatient = async (req, res, next) => {
+export const assignDeviceToPatient = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const { deviceId } = req.body;
-    const patientId = req.user.id;
+    const user = req.user;
 
-    if (!deviceId?.trim()) {
-      const error = new Error("deviceId is required");
-      error.status = 400;
-      return next(error);
+    if (!user) {
+      res.status(401).json("unauthenticated request")
+      return
+    }
+    if (typeof deviceId !== "string" || !deviceId.trim()) {
+      res.status(400).json("deviceId is required")
+      return;
     }
     const trimmedDeviceId = deviceId.trim();
+    const patientId = user.userId
     const patientExists = await Patient.findById(patientId);
     if (!patientExists) {
-      const error = new Error("Patient not found");
-      error.status = 404;
-      return next(error);
+      res.status(404).json("Patient not found")
+      return;
     }
 
-    // Generate API key only once per device
-    let device = await Device.findOne({ deviceId : trimmedDeviceId});
-
+    let device = await Device.findOne({ deviceId: trimmedDeviceId });
+    if (device && device.patientId && device.patientId.toString() !== patientId) {
+      res.status(409).json("Device is assigned to another patient")
+      return;
+    }
     if (!device) {
       device = new Device({
         deviceId: trimmedDeviceId,
@@ -31,14 +38,8 @@ export const assignDeviceToPatient = async (req, res, next) => {
     } else if (!device.apiKey) {
       device.apiKey = crypto.randomBytes(32).toString("hex");
     }
-    if (device.patientId && device.patientId.toString() !== patientId) {
-      console.warn(
-        `Device ${device.deviceId} reassigned from ${device.patientId} to ${patientId}`
-      );
-    }
 
-    // Assign / reassign device
-    device.patientId = patientId;
+    device.patientId = new Types.ObjectId(patientId);
     if (!device.assignedAt) {
       device.assignedAt = new Date();
     }
